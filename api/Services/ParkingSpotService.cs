@@ -13,7 +13,7 @@ namespace api.Services
         }
 
         // OnChange - true = bil ankommet, false = bil kørt
-        public ParkingSpot? OnChange(string zone, bool signal)
+        public ParkingSpot? OnSignal(string zone, bool signal)
         {
             ParkingSpot? spot = _repository.GetByZone(zone).FirstOrDefault();
             if (spot == null)

@@ -43,7 +43,7 @@ namespace api_xunit
                 service.OnChange("C", true);
             }
             ParkingSpot? actual = repo.GetByZone("C").FirstOrDefault();
-
+                
             Assert.Equal(0, actual!.AvailableSpots); // er lig med 0.
             Assert.True(actual.IsFull); // er fuld.
         }
