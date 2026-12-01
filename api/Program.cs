@@ -1,4 +1,5 @@
 using api.Repositories;
+using api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;   
 using Microsoft.IdentityModel.Tokens;                  
 using Microsoft.OpenApi;
@@ -10,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Repo (Singleton, fordi data ligger i en liste)
 builder.Services.AddSingleton<ParkingSpotRepository>(new ParkingSpotRepository(includeData: true));
+builder.Services.AddSingleton<ParkingSpotService>();
 builder.Services.AddSingleton<AdminRepository>();
 
 // 1. Definer et policy navn
