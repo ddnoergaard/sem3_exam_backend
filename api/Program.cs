@@ -13,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<ParkingSpotRepository>(new ParkingSpotRepository(includeData: true));
 builder.Services.AddSingleton<ParkingSpotService>();
 builder.Services.AddSingleton<AdminRepository>();
+builder.Services.AddSingleton<CarRepository>(new CarRepository(includeData: true));
 
 // 1. Definer et policy navn
 var myAllowSpecificOrigins = "AllowAll";
