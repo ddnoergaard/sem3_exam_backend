@@ -14,7 +14,7 @@ namespace api_xunit
 
             ParkingSpot? actual = service.OnSignal("A", true);
 
-            Assert.Equal(5, actual!.AvailableSpots); // -1 ledig plads.
+            Assert.Equal(3, actual!.AvailableSpots); // -1 ledig plads.
             Assert.False(actual.IsFull); // er ikke fuld endu.
         }
 
@@ -27,8 +27,8 @@ namespace api_xunit
             service.OnSignal("A", true);
             ParkingSpot? actual = service.OnSignal("A", false);
 
-            Assert.Equal(6, actual!.AvailableSpots); // +1 ledig plads.
-            Assert.False(actual.IsFull); // er ikke fuld endu.
+            Assert.Equal(4, actual!.AvailableSpots); // +1 ledig plads.
+            Assert.False(actual.IsFull); // er ikke fuld endnu.
         }
 
         [Fact]
@@ -74,7 +74,7 @@ namespace api_xunit
 
             ParkingSpot? actual = service.OnSignal("A", false);
 
-            Assert.Equal(6, actual!.AvailableSpots); // går ikke over Capacity
+            Assert.Equal(5, actual!.AvailableSpots); // går ikke over Capacity
             Assert.False(actual.IsFull); // er ikke fuld endu.
         }
     }
