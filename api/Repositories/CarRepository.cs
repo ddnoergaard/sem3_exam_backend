@@ -38,5 +38,21 @@ namespace api.Repositories
         {
             return cars.FirstOrDefault(c => c.Id == id);
         }
+
+        public Car? UpdateTimeDeparted(int id, DateTime timeDeparted)
+        {
+            Car? car = GetById(id);
+            timeDeparted = DateTime.Now;
+            if (car != null)
+            {
+                car.TimeDeparted = timeDeparted;
+            }
+            return car;
+        }
+
+        public Car? GetCarByLicensePlate(string LicensePlate)
+        {
+            return cars.FirstOrDefault(c => c.LicensePlate == LicensePlate);
+        }
     }
 }

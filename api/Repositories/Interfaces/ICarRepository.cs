@@ -7,5 +7,7 @@ namespace api.Repositories.Interfaces
         IEnumerable<Car> GetAll();
         Car? Add(Car car);
         Car? GetById(int id);
+        Car? UpdateTimeDeparted(int id, DateTime timeDeparted);
+        Car? GetCarByLicensePlate(string LicensePlate);
     }
 }

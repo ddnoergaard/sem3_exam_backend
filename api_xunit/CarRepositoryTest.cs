@@ -53,5 +53,48 @@ namespace api_xunit
             Assert.Equal(car, actual);
         }
 
+        
+        [Fact]
+        public void Update_UpdateTimeDeparted()
+        {
+            // Arrange
+            ICarRepository repo = new CarRepository();
+            Car coolCar = new Car { Id = 1, LicensePlate = "TEST123" };
+            repo.Add(coolCar);
+
+            // Act
+            DateTime beforeUpdate = DateTime.Now;
+
+            repo.UpdateTimeDeparted(1, beforeUpdate);
+
+            DateTime afterUpdate = DateTime.Now;
+
+            Car? actual = repo.GetById(1);
+
+            // Assert
+            Assert.NotNull(actual);
+
+            Assert.InRange(
+                actual.TimeDeparted.Value,
+                beforeUpdate,
+                afterUpdate
+            );
+        }
+
+        [Fact]
+        public void GetCarByLicensePlate_ReturnsCorrectCar()
+        {
+            // Arrange
+            ICarRepository repo = new CarRepository();
+            Car dumbCar = new Car { Id = 1, LicensePlate = "TEST123" };
+            repo.Add(dumbCar);
+
+            // Act
+            Car? actual = repo.GetCarByLicensePlate("TEST123");
+
+            // Assert
+            Assert.NotNull(actual);
+            Assert.Equal(dumbCar, actual);
+        }
     }
 }
