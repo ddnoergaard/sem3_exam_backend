@@ -5,9 +5,9 @@ namespace api.Repositories.Interfaces
     public interface ICarRepository
     {
         IEnumerable<Car> GetAll();
-        Car? Add(Car car);
+        Car? Add(string licensePlate);
         Car? GetById(int id);
-        Car? UpdateTimeDeparted(int id, DateTime timeDeparted);
+        //Car? UpdateTimeDeparted(int id, DateTime timeDeparted);
         Car? GetCarByLicensePlate(string LicensePlate);
     }
 }
