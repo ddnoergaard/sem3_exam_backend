@@ -51,9 +51,9 @@ namespace api.Controllers
         // Add
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
-        public ActionResult<Car> Add([FromBody] Car car)
+        public ActionResult<Car> Add([FromBody] string licensePlate)
         {
-            Car? addedCar = _carRepository.Add(car);
+            Car? addedCar = _carRepository.Add(licensePlate);
 
             if (addedCar == null)
             {

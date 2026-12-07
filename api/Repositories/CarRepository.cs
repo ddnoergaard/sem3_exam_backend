@@ -27,11 +27,25 @@ namespace api.Repositories
             return new List<Car>(cars);
         }
 
-        public Car? Add(Car car)
+        public Car? Add(string licensePlate)
         {
-            car.Id = NextId++;
-            cars.Add(car);
-            return car;
+            Car? existingCar = GetCarByLicensePlate(licensePlate);
+
+            if(existingCar != null)
+            {
+                existingCar.TimeDeparted = DateTime.Now;
+                return existingCar;
+            }
+
+            Car newCar = new Car
+            {
+                LicensePlate = licensePlate,
+                TimeArrived = DateTime.Now
+            };
+
+            newCar.Id = NextId++;
+            cars.Add(newCar);
+            return newCar;
         }
 
         public Car? GetById(int id)
@@ -39,16 +53,16 @@ namespace api.Repositories
             return cars.FirstOrDefault(c => c.Id == id);
         }
 
-        public Car? UpdateTimeDeparted(int id, DateTime timeDeparted)
-        {
-            Car? car = GetById(id);
-            timeDeparted = DateTime.Now;
-            if (car != null)
-            {
-                car.TimeDeparted = timeDeparted;
-            }
-            return car;
-        }
+        //public Car? UpdateTimeDeparted(int id, DateTime timeDeparted)
+        //{
+        //    Car? car = GetById(id);
+        //    timeDeparted = DateTime.Now;
+        //    if (car != null)
+        //    {
+        //        car.TimeDeparted = timeDeparted;
+        //    }
+        //    return car;
+        //}
 
         public Car? GetCarByLicensePlate(string LicensePlate)
         {
