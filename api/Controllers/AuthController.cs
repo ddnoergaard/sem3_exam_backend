@@ -1,5 +1,9 @@
-﻿using api.Models;                 // NY
+﻿using api.Interfaces;
+using api.Models;                 // NY
+using api.Models.DTO;
 using api.Repositories;           // NY
+using api.Services;
+using api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -13,16 +17,18 @@ namespace api.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IConfiguration _config;
-        private readonly AdminRepository _adminRepository;   // NY
+        private readonly IAuthService _authService;
+        private readonly ITokenService _tokenService;
 
-        public AuthController(IConfiguration config, AdminRepository adminRepository)   // NY: AdminRepository tilføjet
+        public AuthController(IConfiguration config, ITokenService tokenService, IAuthService authService)   // NY: AdminRepository tilføjet
         {
             _config = config;
-            _adminRepository = adminRepository;   // NY
+            _tokenService = tokenService;
+            _authService = authService;
         }
 
         [HttpPost("login")]
-        public IActionResult Login([FromBody] LoginRequest login)
+        public async Task<IActionResult> Login([FromBody] LoginRequest login)
         {
             // GAMMEL: hardcodet login - erstattet af AdminRepository herunder
             //if (login.Username == "admin" && login.Password == "1234")
@@ -34,49 +40,19 @@ namespace api.Controllers
             //return Unauthorized("Invalid username or password.");
 
             // NY: spørg AdminRepository om brugernavn og kodeord passer
-            Admin? admin = _adminRepository.CheckLogin(login.Username, login.Password);
 
-            if (admin == null)
+            Admin admin = new();
+            try
             {
-                return Unauthorized("Invalid username or password.");
+                admin = await _authService.CheckLogin(login.Username, login.Password);
+            }
+            catch (ArgumentException)
+            {
+                return Unauthorized("Invalid username or password");
             }
 
-            var token = GenerateJwtToken(admin.UserName);
+            var token = _tokenService.GenerateJwtToken(admin.UserName);
             return Ok(new { token });
         }
-
-     
-
-
-        private string GenerateJwtToken(string username)
-        {
-            var jwtSettings = _config.GetSection("Jwt");
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["Key"]!));
-            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-            var claims = new[]
-            {
-                new Claim(JwtRegisteredClaimNames.Sub, username),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim(ClaimTypes.Name, username),
-                new Claim(ClaimTypes.Role, "Admin")
-            };
-
-            var token = new JwtSecurityToken(
-                issuer: jwtSettings["Issuer"],
-                audience: jwtSettings["Audience"],
-                claims: claims,
-                expires: DateTime.Now.AddHours(2),
-                signingCredentials: creds
-            );
-
-            return new JwtSecurityTokenHandler().WriteToken(token);
-        }
-    }
-
-    public class LoginRequest
-    {
-        public string Username { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
     }
 }

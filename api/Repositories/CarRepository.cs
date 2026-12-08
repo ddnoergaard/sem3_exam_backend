@@ -10,7 +10,7 @@ namespace api.Repositories
         private int NextId = 1;
 
         // Constructor
-        public CarRepository(bool includeData = false)
+        public CarRepository(bool includeData = true)
         {
             if (includeData)
             {
@@ -22,35 +22,37 @@ namespace api.Repositories
             }
         }
 
-        public IEnumerable<Car> GetAll()
+        public async Task<IEnumerable<Car>> GetAll()
         {
             return new List<Car>(cars);
         }
 
-        public Car? Add(Car car)
+        public async Task<Car?> Add(Car car)
         {
             car.Id = NextId++;
             cars.Add(car);
             return car;
         }
 
-        public Car? GetById(int id)
+        public async Task<Car?> GetById(int id)
         {
             return cars.FirstOrDefault(c => c.Id == id);
         }
 
-        public Car? UpdateTimeDeparted(int id, DateTime timeDeparted)
+        public async Task<Car?> UpdateTimeDeparted(int id, DateTime timeDeparted)
         {
-            Car? car = GetById(id);
-            timeDeparted = DateTime.Now;
-            if (car != null)
-            {
-                car.TimeDeparted = timeDeparted;
-            }
-            return car;
+            cars.FirstOrDefault(c => c.Id == id).TimeDeparted = timeDeparted;
+            return cars.FirstOrDefault(c => c.Id == id);
+            //Car? car = await GetById(id);
+            //timeDeparted = DateTime.Now;
+            //if (car != null)
+            //{
+            //    car.TimeDeparted = timeDeparted;
+            //}
+            //return car;
         }
 
-        public Car? GetCarByLicensePlate(string LicensePlate)
+        public async Task<Car?> GetCarByLicensePlate(string LicensePlate)
         {
             return cars.FirstOrDefault(c => c.LicensePlate == LicensePlate);
         }

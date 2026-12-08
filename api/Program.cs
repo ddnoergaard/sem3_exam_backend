@@ -1,5 +1,8 @@
+using api.Interfaces;
 using api.Repositories;
+using api.Repositories.Interfaces;
 using api.Services;
+using api.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;   
 using Microsoft.IdentityModel.Tokens;                  
 using Microsoft.OpenApi;
@@ -8,12 +11,15 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IParkingSpotService, ParkingSpotService>();
+builder.Services.AddScoped<ICarService, CarService>();
 
 // Repo (Singleton, fordi data ligger i en liste)
-builder.Services.AddSingleton<ParkingSpotRepository>(new ParkingSpotRepository(includeData: true));
-builder.Services.AddSingleton<ParkingSpotService>();
-builder.Services.AddSingleton<AdminRepository>();
-builder.Services.AddSingleton<CarRepository>(new CarRepository(includeData: true));
+builder.Services.AddScoped<IParkingSpotRepository, ParkingSpotRepository>();
+builder.Services.AddScoped<IAdminRepository,AdminRepository>();
+builder.Services.AddScoped<ICarRepository, CarRepository>();
 
 // 1. Definer et policy navn
 var myAllowSpecificOrigins = "AllowAll";

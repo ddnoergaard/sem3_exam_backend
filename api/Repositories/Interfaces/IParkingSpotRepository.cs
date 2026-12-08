@@ -1,13 +1,16 @@
 ﻿using api.Models;
+using System.Runtime.CompilerServices;
 
 namespace api.Interfaces
 {
     public interface IParkingSpotRepository
     {
-        IEnumerable<ParkingSpot> GetAll();
+        Task<IEnumerable<ParkingSpot>> GetAll();
 
-        IEnumerable<ParkingSpot> GetByZone(string zone);
+        Task<IEnumerable<ParkingSpot>> GetByZone(string zone);
 
-        ParkingSpot? GetById(int id);
+        Task<ParkingSpot?> GetById(int id);
+        Task<bool> CarLeft(ParkingSpot spot);
+        Task<bool> CarArrived(ParkingSpot spot);
     }
 }

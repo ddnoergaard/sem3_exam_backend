@@ -7,6 +7,11 @@
         public string UserName { get; set; }
         public string Password { get; set; }
 
+        public Admin()
+        {
+            
+        }
+
         // Constructor
         public Admin(string userName, string password)
         {

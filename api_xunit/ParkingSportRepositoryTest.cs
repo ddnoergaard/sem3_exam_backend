@@ -6,39 +6,39 @@ namespace api_xunit
     public class ParkingSpotRepositoryTest
     {
         [Fact]
-        public void GetAll_WithTestData_ReturnsThreeSpots()
+        public async Task GetAll_WithTestData_ReturnsThreeSpots()
         {
             // Arrange
             ParkingSpotRepository repo = new ParkingSpotRepository(includeData: true);
 
             // Act
-            List<ParkingSpot> actual = repo.GetAll().ToList();
+            List<ParkingSpot> actual = (await repo.GetAll()).ToList();
 
             // Assert
             Assert.Equal(3, actual.Count);
         }
 
         [Fact]
-        public void GetAll_WithoutTestData_ReturnsEmptyList()
+        public async Task GetAll_WithoutTestData_ReturnsEmptyList()
         {
             //Arrange
             ParkingSpotRepository repo = new ParkingSpotRepository(includeData: false);
 
             // Act
-            List<ParkingSpot> actual = repo.GetAll().ToList();
+            List<ParkingSpot> actual = (await repo.GetAll()).ToList();
 
             // Assert
             Assert.Equal(0, actual.Count);
         }
 
         [Fact]
-        public void GetByZone_ZoneB_ReturnsOneSpot()
+        public async Task GetByZone_ZoneB_ReturnsOneSpot()
         {
             // Arrange
             ParkingSpotRepository repo = new ParkingSpotRepository(includeData: true);
 
             // Act
-            List<ParkingSpot> actual = repo.GetByZone("B").ToList();
+            List<ParkingSpot> actual = (await repo.GetByZone("B")).ToList();
 
             // Assert
             ParkingSpot spot = Assert.Single(actual);
@@ -48,13 +48,13 @@ namespace api_xunit
 
 
         [Fact]
-        public void GetByZone_UnknownZone_ReturnsEmptyList()
+        public async Task GetByZone_UnknownZone_ReturnsEmptyList()
         {
             // Arrange
             ParkingSpotRepository repo = new ParkingSpotRepository(includeData: true);
 
             // Act
-            List<ParkingSpot> actual = repo.GetByZone("X").ToList();
+            List<ParkingSpot> actual = (await repo.GetByZone("X")).ToList();
 
             // Assert
             Assert.Empty(actual);
@@ -62,13 +62,13 @@ namespace api_xunit
 
 
         [Fact]
-        public void GetById_ExistingId_ReturnsSpot()
+        public async Task GetById_ExistingId_ReturnsSpot()
         {
             // Arrange
             ParkingSpotRepository repo = new ParkingSpotRepository(includeData: true);
 
             // Act
-            ParkingSpot? actual = repo.GetById(2);
+            ParkingSpot? actual = await repo.GetById(2);
 
             // Assert
             // Assert
@@ -77,13 +77,13 @@ namespace api_xunit
         }
 
         [Fact]
-        public void GetById_UnknownId_ReturnsNull()
+        public async Task GetById_UnknownId_ReturnsNull()
         {
             // Arrange
             ParkingSpotRepository repo = new ParkingSpotRepository(includeData: true);
 
             // Act
-            ParkingSpot? actual = repo.GetById(99);
+            ParkingSpot? actual = await repo.GetById(99);
 
             // Assert
             Assert.True(actual == null);

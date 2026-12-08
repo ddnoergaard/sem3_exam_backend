@@ -7,32 +7,32 @@ namespace api_xunit
     public class ParkingSpotServiceTest
     {
         [Fact]
-        public void CarArrivedTest()
+        public async Task CarArrivedTest()
         {
             ParkingSpotRepository repo = new ParkingSpotRepository(includeData: true);
             ParkingSpotService service = new ParkingSpotService(repo);
 
-            ParkingSpot? actual = service.OnSignal("A", true);
+            ParkingSpot? actual = await service.OnSignal("A", true);
 
             Assert.Equal(3, actual!.AvailableSpots); // -1 ledig plads.
             Assert.False(actual.IsFull); // er ikke fuld endu.
         }
 
         [Fact]
-        public void CarLeftTest()
+        public async Task CarLeftTest()
         {
             ParkingSpotRepository repo = new ParkingSpotRepository(includeData: true);
             ParkingSpotService service = new ParkingSpotService(repo);
 
             service.OnSignal("A", true);
-            ParkingSpot? actual = service.OnSignal("A", false);
+            ParkingSpot? actual = await service.OnSignal("A", false);
 
             Assert.Equal(4, actual!.AvailableSpots); // +1 ledig plads.
             Assert.False(actual.IsFull); // er ikke fuld endnu.
         }
 
         [Fact]
-        public void ZoneBecomesFullTest()
+        public async Task ZoneBecomesFullTest()
         {
             ParkingSpotRepository repo = new ParkingSpotRepository(includeData: true);
             ParkingSpotService service = new ParkingSpotService(repo);
@@ -42,14 +42,14 @@ namespace api_xunit
             {
                 service.OnSignal("C", true);
             }
-            ParkingSpot? actual = repo.GetByZone("C").FirstOrDefault();
+            ParkingSpot? actual = (await repo.GetByZone("C")).ToList().FirstOrDefault();
                 
             Assert.Equal(0, actual!.AvailableSpots); // er lig med 0.
             Assert.True(actual.IsFull); // er fuld.
         }
 
         [Fact]
-        public void CarArrivedWhenFullTest()
+        public async Task CarArrivedWhenFullTest()
         {
             ParkingSpotRepository repo = new ParkingSpotRepository(includeData: true);
             ParkingSpotService service = new ParkingSpotService(repo);
@@ -60,19 +60,19 @@ namespace api_xunit
                 service.OnSignal("C", true);
             }
 
-            ParkingSpot? actual = repo.GetByZone("C").FirstOrDefault();
+            ParkingSpot? actual = (await repo.GetByZone("C")).ToList().FirstOrDefault();
 
             Assert.Equal(0, actual!.AvailableSpots); // går ikke under 0
             Assert.True(actual.IsFull); // er fuld.
         }
 
         [Fact]
-        public void CarLeftWhenEmptyTest()
+        public async Task CarLeftWhenEmptyTest()
         {
             ParkingSpotRepository repo = new ParkingSpotRepository(includeData: true);
             ParkingSpotService service = new ParkingSpotService(repo);
 
-            ParkingSpot? actual = service.OnSignal("A", false);
+            ParkingSpot? actual = await service.OnSignal("A", false);
 
             Assert.Equal(5, actual!.AvailableSpots); // går ikke over Capacity
             Assert.False(actual.IsFull); // er ikke fuld endu.
