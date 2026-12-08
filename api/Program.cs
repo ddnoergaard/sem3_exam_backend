@@ -1,9 +1,11 @@
+using api.Data;
 using api.Interfaces;
 using api.Repositories;
 using api.Repositories.Interfaces;
 using api.Services;
 using api.Services.Interfaces;
-using Microsoft.AspNetCore.Authentication.JwtBearer;   
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;                  
 using Microsoft.OpenApi;
 using System.Text;                                     
@@ -20,6 +22,12 @@ builder.Services.AddScoped<ICarService, CarService>();
 builder.Services.AddScoped<IParkingSpotRepository, ParkingSpotRepository>();
 builder.Services.AddScoped<IAdminRepository,AdminRepository>();
 builder.Services.AddScoped<ICarRepository, CarRepository>();
+
+//EF CORE
+builder.Services.AddDbContext<ZpotOnDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+);
+builder.Services.AddScoped<ZpotOnDbContext>();
 
 // 1. Definer et policy navn
 var myAllowSpecificOrigins = "AllowAll";
