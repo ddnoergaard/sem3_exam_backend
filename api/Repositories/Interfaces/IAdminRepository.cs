@@ -4,6 +4,7 @@ namespace api.Interfaces
 {
     public interface IAdminRepository
     {
-        Admin? CheckLogin(string username, string password);
+        Task<Admin?> CheckLogin(string username, string password);
+        Task<Admin?> GetAdminByUsername(string username);
     }
 }

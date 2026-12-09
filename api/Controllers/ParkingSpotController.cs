@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using api.Repositories;
 using api.Models;
 using api.Services;
+using api.Services.Interfaces;
+using api.Models.DTO;
 
 namespace api.Controllers
 {
@@ -11,14 +13,10 @@ namespace api.Controllers
     [ApiController]
     public class ParkingSpotController : ControllerBase
     {
-        private readonly ParkingSpotRepository _parkingSpotRepository;
-        private readonly ParkingSpotService _parkingSpotService;
+        private readonly IParkingSpotService _parkingSpotService;
 
-        public ParkingSpotController(
-            ParkingSpotRepository parkingSpotRepository,
-            ParkingSpotService parkingSpotService)
+        public ParkingSpotController(IParkingSpotService parkingSpotService)
         {
-            _parkingSpotRepository = parkingSpotRepository;
             _parkingSpotService = parkingSpotService;
         }
 
@@ -26,9 +24,9 @@ namespace api.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        public ActionResult<IEnumerable<ParkingSpot>> Get()
+        public async Task<ActionResult<IEnumerable<ParkingSpot>>> Get()
         {
-            IEnumerable<ParkingSpot> spots = _parkingSpotRepository.GetAll();
+            IEnumerable<ParkingSpot> spots = await _parkingSpotService.GetAll();
 
             if (!spots.Any())
             {
@@ -42,9 +40,9 @@ namespace api.Controllers
         [HttpGet("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<ParkingSpot> Get(int id)
+        public async Task<ActionResult<ParkingSpot>> Get(int id)
         {
-            ParkingSpot? spot = _parkingSpotRepository.GetById(id);
+            ParkingSpot? spot = await _parkingSpotService.GetById(id);
 
             if (spot == null)
             {
@@ -58,10 +56,10 @@ namespace api.Controllers
         [HttpGet("zone/{zone}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        public ActionResult<IEnumerable<ParkingSpot>> GetByZone(string zone)
+        public async Task<ActionResult<IEnumerable<ParkingSpot>>> GetByZone(string zone)
         {
-            IEnumerable<ParkingSpot> spots =
-                _parkingSpotRepository.GetByZone(zone);
+            IEnumerable<ParkingSpot> spots = await
+                _parkingSpotService.GetByZone(zone);
 
             if (!spots.Any())
             {
@@ -75,10 +73,10 @@ namespace api.Controllers
         [HttpPost("signal")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<ParkingSpot> OnSignal(
+        public async Task<ActionResult<ParkingSpot>> OnSignal(
             [FromBody] ParkingSpotSignal signal)
         {
-            ParkingSpot? spot = _parkingSpotService.OnSignal(
+            ParkingSpot? spot = await _parkingSpotService.OnSignal(
                 signal.Zone,
                 signal.IsOccupied
             );
@@ -95,9 +93,5 @@ namespace api.Controllers
     }
 
     // Data received from Raspberry Pi
-    public class ParkingSpotSignal
-    {
-        public string Zone { get; set; } = string.Empty;
-        public bool IsOccupied { get; set; }
-    }
+    
 }

@@ -1,6 +1,11 @@
+using api.Data;
+using api.Interfaces;
 using api.Repositories;
+using api.Repositories.Interfaces;
 using api.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;   
+using api.Services.Interfaces;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;                  
 using Microsoft.OpenApi;
 using System.Text;                                     
@@ -8,12 +13,25 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IParkingSpotService, ParkingSpotService>();
+builder.Services.AddScoped<ICarService, CarService>();
 
-// Repo (Singleton, fordi data ligger i en liste)
-builder.Services.AddSingleton<ParkingSpotRepository>(new ParkingSpotRepository(includeData: true));
-builder.Services.AddSingleton<ParkingSpotService>();
-builder.Services.AddSingleton<AdminRepository>();
-builder.Services.AddSingleton<CarRepository>(new CarRepository(includeData: true));
+// List Repos
+//builder.Services.AddScoped<IParkingSpotRepository, ParkingSpotRepository>();
+builder.Services.AddScoped<IAdminRepository,AdminRepository>();
+//builder.Services.AddScoped<ICarRepository, CarRepository>();
+
+// Db Repos
+builder.Services.AddScoped<ICarRepository, DbCarRepository>();
+builder.Services.AddScoped<IParkingSpotRepository, DbParkingSpotRepository>();
+
+//EF CORE
+builder.Services.AddDbContext<ZpotOnDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+);
+builder.Services.AddScoped<ZpotOnDbContext>();
 
 // 1. Definer et policy navn
 var myAllowSpecificOrigins = "AllowAll";

@@ -4,10 +4,10 @@ namespace api.Repositories.Interfaces
 {
     public interface ICarRepository
     {
-        IEnumerable<Car> GetAll();
-        Car? Add(string licensePlate);
-        Car? GetById(int id);
-        //Car? UpdateTimeDeparted(int id, DateTime timeDeparted);
-        Car? GetCarByLicensePlate(string LicensePlate);
+        Task<IEnumerable<Car>> GetAll();
+        Task<Car?> Add(Car car);
+        Task<Car?> GetById(int id);
+        Task<Car?> UpdateTimeDeparted(int id, DateTime timeDeparted);
+        Task<Car?> GetCarByLicensePlate(string LicensePlate);
     }
 }

@@ -10,20 +10,20 @@ namespace api_xunit
     public class CarRepositoryTest
     {
         [Fact]
-        public void GetAll_WithTestData_ReturnsAllCars()
+        public async Task GetAll_WithTestData_ReturnsAllCars()
         {
             // Arrange
             ICarRepository repo = new CarRepository(includeData: true);
 
             // Act
-            IEnumerable<Car> actual = repo.GetAll().ToList();
+            IEnumerable<Car> actual = (await repo.GetAll()).ToList();
 
             // Assert
             Assert.Equal(5, actual.Count());
         }
 
         [Fact]
-        public void Add_AddCarTest_ReturnsAddedCar()
+        public async Task Add_AddCarTest_ReturnsAddedCar()
         {
             // Arrange
             ICarRepository repo = new CarRepository();
@@ -31,7 +31,7 @@ namespace api_xunit
 
 
             // Act
-            Car? actual = repo.Add(car.LicensePlate);
+            Car? actual = await repo.Add(car);
 
             // Assert
             Assert.NotNull(actual);
@@ -39,15 +39,15 @@ namespace api_xunit
         }
 
         [Fact]
-        public void GetById_GetCarById_ReturnsCorrectCar()
+        public async Task GetById_GetCarById_ReturnsCorrectCar()
         {
             // Arrange
-            ICarRepository repo = new CarRepository();
+            ICarRepository repo = new CarRepository(includeData: false);
             Car car = new Car { Id = 1, LicensePlate = "TEST123" };
             repo.Add(car.LicensePlate);
 
             // Act
-            Car? actual = repo.GetById(1);
+            Car? actual = await repo.GetById(1);
 
             // Assert
             Assert.NotNull(actual);
@@ -55,13 +55,13 @@ namespace api_xunit
         }
 
         
-        //[Fact]
-        //public void Update_UpdateTimeDeparted()
-        //{
-        //    // Arrange
-        //    ICarRepository repo = new CarRepository();
-        //    Car coolCar = new Car { Id = 1, LicensePlate = "TEST123" };
-        //    repo.Add(coolCar);
+        [Fact]
+        public async Task Update_UpdateTimeDeparted()
+        {
+            // Arrange
+            ICarRepository repo = new CarRepository();
+            Car coolCar = new Car { Id = 1, LicensePlate = "TEST123" };
+            repo.Add(coolCar);
 
         //    // Act
         //    DateTime beforeUpdate = DateTime.Now;
@@ -70,7 +70,7 @@ namespace api_xunit
 
         //    DateTime afterUpdate = DateTime.Now;
 
-        //    Car? actual = repo.GetById(1);
+            Car? actual = await repo.GetById(1);
 
         //    // Assert
         //    Assert.NotNull(actual);
@@ -83,7 +83,7 @@ namespace api_xunit
         //}
 
         [Fact]
-        public void GetCarByLicensePlate_ReturnsCorrectCar()
+        public async Task GetCarByLicensePlate_ReturnsCorrectCar()
         {
             // Arrange
             ICarRepository repo = new CarRepository();
@@ -91,7 +91,7 @@ namespace api_xunit
             repo.Add(dumbCar.LicensePlate);
 
             // Act
-            Car? actual = repo.GetCarByLicensePlate("TEST123");
+            Car? actual = await repo.GetCarByLicensePlate("TEST123");
 
             // Assert
             Assert.NotNull(actual);

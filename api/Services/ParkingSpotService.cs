@@ -1,21 +1,23 @@
-﻿using api.Models;
+﻿using api.Interfaces;
+using api.Models;
 using api.Repositories;
+using api.Services.Interfaces;
 
 namespace api.Services
 {
-    public class ParkingSpotService
+    public class ParkingSpotService : IParkingSpotService
     {
-        private readonly ParkingSpotRepository _repository;
+        private readonly IParkingSpotRepository _repository;
 
-        public ParkingSpotService(ParkingSpotRepository repository)
+        public ParkingSpotService(IParkingSpotRepository repository)
         {
             _repository = repository;
         }
 
         // OnChange - true = bil ankommet, false = bil kørt
-        public ParkingSpot? OnSignal(string zone, bool signal)
+        public async Task<ParkingSpot?> OnSignal(string zone, bool signal)
         {
-            ParkingSpot? spot = _repository.GetByZone(zone).FirstOrDefault();
+            ParkingSpot? spot = (await _repository.GetByZone(zone)).FirstOrDefault();
             if (spot == null)
             {
                 return null;
@@ -23,47 +25,62 @@ namespace api.Services
 
             if (signal)
             {
-                CarArrived(spot);
+                await CarArrived(spot);
             }
             else
             {
-                CarLeft(spot);
+                await CarLeft(spot);
             }
 
             return spot;
         }
 
-        // CarArrived - tæller 1 ned
-        private bool CarArrived(ParkingSpot spot)
+        public async Task<IEnumerable<ParkingSpot>> GetAllAsync()
         {
-            if (spot.IsFull)
+            return (await _repository.GetAll()).ToList();
+        }
+
+        // CarArrived - tæller 1 ned
+        private async Task<bool> CarArrived(ParkingSpot spot)
+        {
+            if (spot.IsFull) return false; //hvis zonen allerede er fuld
+
+            try
             {
-                return false; // ingen plads
-            }
-
-            spot.AvailableSpots--;
-
-            if (spot.AvailableSpots <= 0)
+                return await _repository.CarArrived(spot);
+            } catch (Exception)
             {
-                spot.AvailableSpots = 0;
-                spot.IsFull = true;
+                return false; //hvis ingen zone bliver fundet
             }
-
-            return true;
         }
 
         // CarLeft - tæller 1 op igen
-        private bool CarLeft(ParkingSpot spot)
+        private async Task<bool> CarLeft(ParkingSpot spot)
         {
-            if (spot.AvailableSpots >= spot.Capacity)
+            if (spot.AvailableSpots >= spot.Capacity) return false;
+
+            try
             {
-                return false; // zonen er allerede tom
+                return await _repository.CarLeft(spot);
+            } catch (ArgumentException)
+            {
+                return false; //hvis ingen zone bliver fundet
             }
+        }
 
-            spot.AvailableSpots++;
-            spot.IsFull = false;
+        public async Task<IEnumerable<ParkingSpot>> GetAll()
+        {
+            return await _repository.GetAll();
+        }
 
-            return true;
+        public async Task<ParkingSpot?> GetById(int id)
+        {
+            return await _repository.GetById(id);
+        }
+
+        public async Task<IEnumerable<ParkingSpot>> GetByZone(string zone)
+        {
+            return await _repository.GetByZone(zone);
         }
     }
 }
