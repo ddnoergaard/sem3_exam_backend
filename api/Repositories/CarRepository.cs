@@ -29,9 +29,23 @@ namespace api.Repositories
 
         public async Task<Car?> Add(Car car)
         {
-            car.Id = NextId++;
-            cars.Add(car);
-            return car;
+            Car? existingCar = GetCarByLicensePlate(licensePlate);
+
+            if(existingCar != null)
+            {
+                existingCar.TimeDeparted = DateTime.Now;
+                return existingCar;
+            }
+
+            Car newCar = new Car
+            {
+                LicensePlate = licensePlate,
+                TimeArrived = DateTime.Now
+            };
+
+            newCar.Id = NextId++;
+            cars.Add(newCar);
+            return newCar;
         }
 
         public async Task<Car?> GetById(int id)
