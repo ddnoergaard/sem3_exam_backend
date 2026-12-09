@@ -17,7 +17,7 @@ namespace api.Services
             _httpClient = httpClient;
         }
 
-        private async Task<string> GetCarModel(string licensePlate)
+        private async Task<Car> GetCarModelAndMake(string licensePlate)
         {
             try
             {
@@ -36,9 +36,10 @@ namespace api.Services
 
                         if (root.GetProperty("ok").GetBoolean() && root.TryGetProperty("koeretoj", out var koeretoj))
                         {
-                            if (koeretoj.TryGetProperty("maerke", out var maerke))
+                            if (koeretoj.TryGetProperty("maerke", out var maerke) && root.TryGetProperty("model", out var model)) 
                             {
-                                return maerke.GetString();
+                                Car car = new Car { Model = model.GetString(), Make = maerke.GetString() };
+                                return car;
                             }
                         }
                     }
