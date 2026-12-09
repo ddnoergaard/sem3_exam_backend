@@ -43,5 +43,10 @@ namespace api.Repositories
         {
             return await _context.Cars.FirstOrDefaultAsync(c => c.LicensePlate == LicensePlate);
         }
+
+        public async Task<IEnumerable<Car>> GetAllCarsByLicensePlate(string licensePlate)
+        {
+            return await _context.Cars.Where(c => c.LicensePlate == licensePlate).ToListAsync();
+        }
     }
 }

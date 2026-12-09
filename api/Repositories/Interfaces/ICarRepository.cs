@@ -9,5 +9,6 @@ namespace api.Repositories.Interfaces
         Task<Car?> GetById(int id);
         Task<Car?> UpdateTimeDeparted(int id, DateTime timeDeparted);
         Task<Car?> GetCarByLicensePlate(string LicensePlate);
+        Task<IEnumerable<Car>> GetAllCarsByLicensePlate(string licensePlate);
     }
 }

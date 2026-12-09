@@ -29,7 +29,7 @@ namespace api.Repositories
 
         public async Task<Car?> Add(Car car)
         {
-            Car? existingCar = GetCarByLicensePlate(licensePlate);
+            Car? existingCar = await GetCarByLicensePlate(car.LicensePlate);
 
             if(existingCar != null)
             {
@@ -39,7 +39,7 @@ namespace api.Repositories
 
             Car newCar = new Car
             {
-                LicensePlate = licensePlate,
+                LicensePlate = car.LicensePlate,
                 TimeArrived = DateTime.Now
             };
 
@@ -69,6 +69,11 @@ namespace api.Repositories
         public async Task<Car?> GetCarByLicensePlate(string LicensePlate)
         {
             return cars.FirstOrDefault(c => c.LicensePlate == LicensePlate);
+        }
+
+        public async Task<IEnumerable<Car>> GetAllCarsByLicensePlate(string licensePlate)
+        {
+            return cars.Where(c => c.LicensePlate == licensePlate).ToList();
         }
     }
 }

@@ -20,6 +20,17 @@ namespace api.Services
 
         public async Task<Car?> AddAsync(Car car)
         {
+            IEnumerable<Car> allSessions = await _carRepo.GetAllCarsByLicensePlate(car.LicensePlate);
+
+            Car? activeSession = HasActiveSession(allSessions);
+
+            if (activeSession is not null)
+            {
+                await _carRepo.UpdateTimeDeparted(activeSession.Id, DateTime.UtcNow);
+                activeSession.TimeDeparted = DateTime.UtcNow;
+                return activeSession;
+            }
+
             return await _carRepo.Add(car);
         }
 
@@ -39,6 +50,12 @@ namespace api.Services
         public async Task<Car?> GetCarByLicensePlate(string licensePlate)
         {
             return await _carRepo.GetCarByLicensePlate(licensePlate);
+        }
+
+        private Car? HasActiveSession(IEnumerable<Car> list)
+        {
+            Car? activeSession = list.FirstOrDefault(c => c.TimeDeparted is null);
+            return activeSession is null ? null : activeSession;
         }
     }
 }
