@@ -18,10 +18,14 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IParkingSpotService, ParkingSpotService>();
 builder.Services.AddScoped<ICarService, CarService>();
 
-// Repo (Singleton, fordi data ligger i en liste)
-builder.Services.AddScoped<IParkingSpotRepository, ParkingSpotRepository>();
+// List Repos
+//builder.Services.AddScoped<IParkingSpotRepository, ParkingSpotRepository>();
 builder.Services.AddScoped<IAdminRepository,AdminRepository>();
-builder.Services.AddScoped<ICarRepository, CarRepository>();
+//builder.Services.AddScoped<ICarRepository, CarRepository>();
+
+// Db Repos
+builder.Services.AddScoped<ICarRepository, DbCarRepository>();
+builder.Services.AddScoped<IParkingSpotRepository, DbParkingSpotRepository>();
 
 //EF CORE
 builder.Services.AddDbContext<ZpotOnDbContext>(options =>
