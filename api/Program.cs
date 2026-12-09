@@ -17,6 +17,8 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IParkingSpotService, ParkingSpotService>();
 builder.Services.AddScoped<ICarService, CarService>();
+builder.Services.AddHttpClient();
+// Optional: Register specificHttpClient with base address if needed
 
 // List Repos
 //builder.Services.AddScoped<IParkingSpotRepository, ParkingSpotRepository>();

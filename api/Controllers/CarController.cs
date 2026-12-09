@@ -4,6 +4,7 @@ using api.Repositories;
 using api.Models;
 using api.Repositories.Interfaces;
 using api.Services.Interfaces;
+using System.Diagnostics;
 
 namespace api.Controllers
 {
@@ -56,9 +57,17 @@ namespace api.Controllers
         // Add
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
-        public async Task<ActionResult<Car>> Add([FromBody] Car car)
+        public async Task<ActionResult<Car>> Add([FromBody] string licensePlate)
         {
-            Car? addedCar = await _carService.AddAsync(car);
+            Car? addedCar = new();
+            try
+            {
+                addedCar = await _carService.AddAsync(licensePlate.ToLower());
+            } catch (ArgumentException ex)
+            {
+                return BadRequest("Couldn't find license plate");
+            }
+            
 
             if (addedCar == null)
             {
