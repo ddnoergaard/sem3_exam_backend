@@ -44,7 +44,7 @@ namespace api_xunit
             // Arrange
             ICarRepository repo = new CarRepository(includeData: false);
             Car car = new Car { Id = 1, LicensePlate = "TEST123" };
-            repo.Add(car.LicensePlate);
+            await repo.Add(car);
 
             // Act
             Car? actual = await repo.GetById(1);
@@ -54,7 +54,7 @@ namespace api_xunit
             Assert.Equal(car, actual);
         }
 
-        
+
         [Fact]
         public async Task Update_UpdateTimeDeparted()
         {
@@ -63,24 +63,25 @@ namespace api_xunit
             Car coolCar = new Car { Id = 1, LicensePlate = "TEST123" };
             repo.Add(coolCar);
 
-        //    // Act
-        //    DateTime beforeUpdate = DateTime.Now;
+            //    // Act
+            //    DateTime beforeUpdate = DateTime.Now;
 
-        //    repo.UpdateTimeDeparted(1, beforeUpdate);
+            //    repo.UpdateTimeDeparted(1, beforeUpdate);
 
-        //    DateTime afterUpdate = DateTime.Now;
+            //    DateTime afterUpdate = DateTime.Now;
 
             Car? actual = await repo.GetById(1);
 
-        //    // Assert
-        //    Assert.NotNull(actual);
+            //    // Assert
+            //    Assert.NotNull(actual);
 
-        //    Assert.InRange(
-        //        actual.TimeDeparted.Value,
-        //        beforeUpdate,
-        //        afterUpdate
-        //    );
-        //}
+            //    Assert.InRange(
+            //        actual.TimeDeparted.Value,
+            //        beforeUpdate,
+            //        afterUpdate
+            //    );
+            //}
+        }
 
         [Fact]
         public async Task GetCarByLicensePlate_ReturnsCorrectCar()
@@ -88,7 +89,7 @@ namespace api_xunit
             // Arrange
             ICarRepository repo = new CarRepository();
             Car dumbCar = new Car { Id = 1, LicensePlate = "TEST123" };
-            repo.Add(dumbCar.LicensePlate);
+            await repo.Add(dumbCar);
 
             // Act
             Car? actual = await repo.GetCarByLicensePlate("TEST123");
